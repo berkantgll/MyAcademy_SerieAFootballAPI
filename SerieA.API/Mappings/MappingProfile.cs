@@ -1,6 +1,9 @@
 ﻿using AutoMapper;
-using SerieA.API.DTOs.TeamDtos;
+using SerieA.API.DTOs.MatchCardDtos;
 using SerieA.API.DTOs.MatchDtos;
+using SerieA.API.DTOs.MatchGoalDtos;
+using SerieA.API.DTOs.SubstitutionDtos;
+using SerieA.API.DTOs.TeamDtos;
 using SerieA.API.Entities;
 
 namespace SerieA.API.Mappings
@@ -27,6 +30,30 @@ namespace SerieA.API.Mappings
                     opt => opt.MapFrom(src => src.AwayTeam.Name))
                 .ForMember(dest => dest.AwayTeamLogoUrl,
                     opt => opt.MapFrom(src => src.AwayTeam.LogoUrl));
+
+            // MatchGoal Mappings
+            CreateMap<CreateMatchGoalDto, MatchGoal>();
+            CreateMap<UpdateMatchGoalDto, MatchGoal>();
+
+            CreateMap<MatchGoal, ResultMatchGoalDto>()
+                .ForMember(dest => dest.TeamName,
+                    opt => opt.MapFrom(src => src.Team.Name));
+
+            // MatchCard Mappings
+            CreateMap<CreateMatchCardDto, MatchCard>();
+            CreateMap<UpdateMatchCardDto, MatchCard>();
+
+            CreateMap<MatchCard, ResultMatchCardDto>()
+                .ForMember(dest => dest.TeamName,
+                    opt => opt.MapFrom(src => src.Team.Name));
+
+            // Substitution Mappings
+            CreateMap<CreateSubstitutionDto, Substitution>();
+            CreateMap<UpdateSubstitutionDto, Substitution>();
+
+            CreateMap<Substitution, ResultSubstitutionDto>()
+                .ForMember(dest => dest.TeamName,
+                    opt => opt.MapFrom(src => src.Team.Name));
         }
     }
 }
