@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SerieA.API/SerieA.API.csproj" />
+  <Project Path="SerieA.WebUI/SerieA.WebUI.csproj" />
+</Solution>
