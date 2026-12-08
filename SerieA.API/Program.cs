@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SerieA.API.Context;
+using SerieA.API.Mappings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,9 +10,14 @@ var connectionString = builder.Configuration
 builder.Services.AddDbContext<SerieAContext>(options =>
     options.UseSqlServer(connectionString));
 
+builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
+
 builder.Services.AddControllers();
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
+});
 
 var app = builder.Build();
 
