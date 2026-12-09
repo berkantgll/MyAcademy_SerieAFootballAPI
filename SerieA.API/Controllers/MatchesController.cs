@@ -67,6 +67,9 @@ namespace SerieA.API.Controllers
             var match = await _context.Matches
                 .Include(x => x.HomeTeam)
                 .Include(x => x.AwayTeam)
+                .Include(x=>x.Goals).ThenInclude(x=>x.Team)
+                .Include(x=>x.Cards).ThenInclude(x=>x.Team)
+                .Include(x=>x.Substitutions).ThenInclude(x=>x.Team)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
             if (match == null)
@@ -74,7 +77,7 @@ namespace SerieA.API.Controllers
                 return NotFound("Maç bulunamadı.");
             }
 
-            var result = _mapper.Map<ResultMatchDto>(match);
+            var result = _mapper.Map<ResultMatchDetailDto>(match);
 
             return Ok(result);
         }
@@ -128,5 +131,25 @@ namespace SerieA.API.Controllers
 
             return Ok("Maç başarıyla silindi.");
         }
+
+        [HttpGet("week/{week}")]
+        public async Task<IActionResult> GetMatchesByWeek(int week)
+        {
+            if (week < 1 || week > 38)
+            {
+                return BadRequest("Geçersiz hafta numarası.");
+            }
+
+            var matches = await _context.Matches
+                .Where(x => x.Week == week)
+                .Include(x => x.HomeTeam)
+                .Include(x => x.AwayTeam)
+                .ToListAsync();
+
+            var result = _mapper.Map<List<ResultMatchDto>>(matches);
+
+            return Ok(result);
+        }
+
     }
 }
