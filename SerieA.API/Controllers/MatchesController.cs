@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SerieA.API.Context;
 using SerieA.API.DTOs.MatchDtos;
 using SerieA.API.Entities;
+using SerieA.API.Enums;
 
 namespace SerieA.API.Controllers
 {
@@ -41,6 +42,18 @@ namespace SerieA.API.Controllers
                 return BadRequest("Bir takım kendisiyle maç yapamaz.");
             }
 
+            if (createMatchDto.Status == MatchStatus.Completed
+                && (createMatchDto.HomeScore == null
+                || createMatchDto.AwayScore == null))
+            {
+                return BadRequest("Tamamlanan maçlarda skor bilgileri zorunludur.");
+            }
+
+            if (createMatchDto.MatchDate == default)
+            {
+                return BadRequest("Maç tarihi girilmelidir.");
+            }
+
             var homeTeamExists = await _context.Teams
                 .AnyAsync(x => x.Id == createMatchDto.HomeTeamId);
 
@@ -50,6 +63,19 @@ namespace SerieA.API.Controllers
             if (!homeTeamExists || !awayTeamExists)
             {
                 return BadRequest("Takımlardan biri bulunamadı.");
+            }
+
+            // YENİ: Haftalık maç çakışması kontrolü
+            var matchExists = await _context.Matches
+                .AnyAsync(x => x.Week == createMatchDto.Week
+                    && (x.HomeTeamId == createMatchDto.HomeTeamId
+                    || x.AwayTeamId == createMatchDto.HomeTeamId
+                    || x.HomeTeamId == createMatchDto.AwayTeamId
+                    || x.AwayTeamId == createMatchDto.AwayTeamId));
+
+            if (matchExists)
+            {
+                return BadRequest("Takımlardan birinin bu haftada zaten maçı bulunmaktadır.");
             }
 
             var match = _mapper.Map<Match>(createMatchDto);
@@ -67,9 +93,12 @@ namespace SerieA.API.Controllers
             var match = await _context.Matches
                 .Include(x => x.HomeTeam)
                 .Include(x => x.AwayTeam)
-                .Include(x=>x.Goals).ThenInclude(x=>x.Team)
-                .Include(x=>x.Cards).ThenInclude(x=>x.Team)
-                .Include(x=>x.Substitutions).ThenInclude(x=>x.Team)
+                .Include(x => x.Goals)
+                    .ThenInclude(x => x.Team)
+                .Include(x => x.Cards)
+                    .ThenInclude(x => x.Team)
+                .Include(x => x.Substitutions)
+                    .ThenInclude(x => x.Team)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
             if (match == null)
@@ -97,6 +126,18 @@ namespace SerieA.API.Controllers
                 return BadRequest("Bir takım kendisiyle maç yapamaz.");
             }
 
+            if (updateMatchDto.Status == MatchStatus.Completed
+                && (updateMatchDto.HomeScore == null
+                || updateMatchDto.AwayScore == null))
+            {
+                return BadRequest("Tamamlanan maçlarda skor bilgileri zorunludur.");
+            }
+
+            if (updateMatchDto.MatchDate == default)
+            {
+                return BadRequest("Maç tarihi girilmelidir.");
+            }
+
             var homeTeamExists = await _context.Teams
                 .AnyAsync(x => x.Id == updateMatchDto.HomeTeamId);
 
@@ -106,6 +147,41 @@ namespace SerieA.API.Controllers
             if (!homeTeamExists || !awayTeamExists)
             {
                 return BadRequest("Takımlardan biri bulunamadı.");
+            }
+
+            // haftalık maç çakışması kontrolü
+            var matchExists = await _context.Matches
+                .AnyAsync(x => x.Id != id
+                    && x.Week == updateMatchDto.Week
+                    && (x.HomeTeamId == updateMatchDto.HomeTeamId
+                    || x.AwayTeamId == updateMatchDto.HomeTeamId
+                    || x.HomeTeamId == updateMatchDto.AwayTeamId
+                    || x.AwayTeamId == updateMatchDto.AwayTeamId));
+
+            if (matchExists)
+            {
+                return BadRequest("Takımlardan birinin bu haftada zaten maçı bulunmaktadır.");
+            }
+
+               bool teamsChanged =
+                    match.HomeTeamId != updateMatchDto.HomeTeamId
+                    || match.AwayTeamId != updateMatchDto.AwayTeamId;
+
+            if (teamsChanged)
+            {
+                bool hasGoals = await _context.MatchGoals
+                    .AnyAsync(x => x.MatchId == id);
+
+                bool hasCards = await _context.MatchCards
+                    .AnyAsync(x => x.MatchId == id);
+
+                bool hasSubstitutions = await _context.Substitutions
+                    .AnyAsync(x => x.MatchId == id);
+
+                if (hasGoals || hasCards || hasSubstitutions)
+                {
+                    return BadRequest("Maç olayları bulunan maçın takımları değiştirilemez.");
+                }
             }
 
             _mapper.Map(updateMatchDto, match);
@@ -150,6 +226,5 @@ namespace SerieA.API.Controllers
 
             return Ok(result);
         }
-
     }
 }

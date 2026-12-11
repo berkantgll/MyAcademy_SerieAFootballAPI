@@ -66,15 +66,10 @@ namespace SerieA.API.Controllers
                 return BadRequest("Bu takım ilgili maçta oynamıyor.");
             }
 
-            if (createMatchGoalDto.Minute < 1 ||
-                createMatchGoalDto.Minute > 120)
-            {
-                return BadRequest("Geçersiz gol dakikası.");
-            }
-
             var goal = _mapper.Map<MatchGoal>(createMatchGoalDto);
 
             await _context.MatchGoals.AddAsync(goal);
+
             await _context.SaveChangesAsync();
 
             return Ok("Gol başarıyla eklendi.");
@@ -102,12 +97,6 @@ namespace SerieA.API.Controllers
                 updateMatchGoalDto.TeamId != match.AwayTeamId)
             {
                 return BadRequest("Bu takım ilgili maçta oynamıyor.");
-            }
-
-            if (updateMatchGoalDto.Minute < 1 ||
-                updateMatchGoalDto.Minute > 120)
-            {
-                return BadRequest("Geçersiz gol dakikası.");
             }
 
             _mapper.Map(updateMatchGoalDto, goal);

@@ -33,6 +33,14 @@ namespace SerieA.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateTeam(CreateTeamDto createTeamDto)
         {
+            bool teamExists = await _context.Teams
+                .AnyAsync(x => x.Name == createTeamDto.Name);
+
+            if (teamExists)
+            {
+                return BadRequest("Bu takım zaten kayıtlı.");
+            }
+
             var team = _mapper.Map<Team>(createTeamDto);
 
             await _context.Teams.AddAsync(team);
@@ -52,6 +60,15 @@ namespace SerieA.API.Controllers
                 return NotFound("Takım bulunamadı.");
             }
 
+            bool teamExists = await _context.Teams
+                .AnyAsync(x => x.Name == updateTeamDto.Name
+                    && x.Id != id);
+
+            if (teamExists)
+            {
+                return BadRequest("Bu takım adı zaten kayıtlı.");
+            }
+
             _mapper.Map(updateTeamDto, team);
 
             await _context.SaveChangesAsync();
@@ -66,7 +83,16 @@ namespace SerieA.API.Controllers
 
             if (team == null)
             {
-                return NotFound("Takım Bulunamadı");
+                return NotFound("Takım bulunamadı.");
+            }
+
+            bool hasMatches = await _context.Matches
+                .AnyAsync(x => x.HomeTeamId == id
+                    || x.AwayTeamId == id);
+
+            if (hasMatches)
+            {
+                return BadRequest("Maç kaydı bulunan takım silinemez.");
             }
 
             _context.Teams.Remove(team);

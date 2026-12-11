@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using SerieA.API.Context;
 using SerieA.API.DTOs.MatchCardDtos;
 using SerieA.API.Entities;
-using SerieA.API.Enums;
 
 namespace SerieA.API.Controllers
 {
@@ -67,17 +66,6 @@ namespace SerieA.API.Controllers
                 return BadRequest("Bu takım ilgili maçta oynamıyor.");
             }
 
-            if (createMatchCardDto.Minute < 1 ||
-                createMatchCardDto.Minute > 120)
-            {
-                return BadRequest("Geçersiz kart dakikası.");
-            }
-
-            if (!Enum.IsDefined(createMatchCardDto.CardType))
-            {
-                return BadRequest("Geçersiz kart türü.");
-            }
-
             var card = _mapper.Map<MatchCard>(createMatchCardDto);
 
             await _context.MatchCards.AddAsync(card);
@@ -108,17 +96,6 @@ namespace SerieA.API.Controllers
                 updateMatchCardDto.TeamId != match.AwayTeamId)
             {
                 return BadRequest("Bu takım ilgili maçta oynamıyor.");
-            }
-
-            if (updateMatchCardDto.Minute < 1 ||
-                updateMatchCardDto.Minute > 120)
-            {
-                return BadRequest("Geçersiz kart dakikası.");
-            }
-
-            if (!Enum.IsDefined(updateMatchCardDto.CardType))
-            {
-                return BadRequest("Geçersiz kart türü.");
             }
 
             _mapper.Map(updateMatchCardDto, card);

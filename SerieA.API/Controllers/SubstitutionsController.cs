@@ -66,18 +66,6 @@ namespace SerieA.API.Controllers
                 return BadRequest("Bu takım ilgili maçta oynamıyor.");
             }
 
-            if (createSubstitutionDto.Minute < 1 ||
-                createSubstitutionDto.Minute > 120)
-            {
-                return BadRequest("Geçersiz oyuncu değişikliği dakikası.");
-            }
-
-            if (string.IsNullOrWhiteSpace(createSubstitutionDto.PlayerIn) ||
-                string.IsNullOrWhiteSpace(createSubstitutionDto.PlayerOut))
-            {
-                return BadRequest("Oyuncu isimleri boş bırakılamaz.");
-            }
-
             if (string.Equals(
                 createSubstitutionDto.PlayerIn.Trim(),
                 createSubstitutionDto.PlayerOut.Trim(),
@@ -116,18 +104,6 @@ namespace SerieA.API.Controllers
                 updateSubstitutionDto.TeamId != match.AwayTeamId)
             {
                 return BadRequest("Bu takım ilgili maçta oynamıyor.");
-            }
-
-            if (updateSubstitutionDto.Minute < 1 ||
-                updateSubstitutionDto.Minute > 120)
-            {
-                return BadRequest("Geçersiz oyuncu değişikliği dakikası.");
-            }
-
-            if (string.IsNullOrWhiteSpace(updateSubstitutionDto.PlayerIn) ||
-                string.IsNullOrWhiteSpace(updateSubstitutionDto.PlayerOut))
-            {
-                return BadRequest("Oyuncu isimleri boş bırakılamaz.");
             }
 
             if (string.Equals(
