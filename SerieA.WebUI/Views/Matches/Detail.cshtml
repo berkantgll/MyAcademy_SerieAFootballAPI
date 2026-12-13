@@ -1,0 +1,400 @@
+﻿@model SerieA.WebUI.ViewModels.ResultMatchDetailViewModel
+
+@{
+    ViewData["Title"] = "Maç Detayı";
+
+    var statusText = Model.Status switch
+    {
+        0 => "Planlandı",
+        1 => "Devam Ediyor",
+        2 => "Tamamlandı",
+        3 => "Ertelendi",
+        4 => "İptal Edildi",
+        _ => "Bilinmiyor"
+    };
+
+    var statusClass = Model.Status switch
+    {
+        1 => "status-live",
+        2 => "status-completed",
+        _ => ""
+    };
+
+    var homeGoals = Model.Goals
+        .Where(x => x.TeamId == Model.HomeTeamId)
+        .OrderBy(x => x.Minute)
+        .ToList();
+
+    var awayGoals = Model.Goals
+        .Where(x => x.TeamId == Model.AwayTeamId)
+        .OrderBy(x => x.Minute)
+        .ToList();
+}
+
+<div class="mb-4">
+
+    <a asp-action="Index"
+       asp-route-week="@Model.Week"
+       class="btn btn-outline-light">
+
+        &larr; Fikstüre Dön
+
+    </a>
+
+</div>
+
+<section class="page-hero text-center">
+
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+
+        <span class="status-badge">
+            @Model.Week. HAFTA
+        </span>
+
+        <span class="status-badge @statusClass">
+            @statusText
+        </span>
+
+    </div>
+
+    <div class="row align-items-center">
+
+        <div class="col-4">
+
+            @if (!string.IsNullOrWhiteSpace(Model.HomeTeamLogoUrl))
+            {
+                <img src="@Url.Content(Model.HomeTeamLogoUrl)"
+                     alt="@Model.HomeTeamName"
+                     class="team-crest-lg mb-3"
+                     onerror="this.style.display='none'" />
+            }
+
+            <h2 class="section-title">
+                @Model.HomeTeamName
+            </h2>
+
+            <span class="text-muted">Ev Sahibi</span>
+
+        </div>
+
+        <div class="col-4">
+
+            <div class="match-score display-3">
+
+                @if (Model.HomeScore.HasValue &&
+                     Model.AwayScore.HasValue)
+                {
+                    <span>
+                        @Model.HomeScore - @Model.AwayScore
+                    </span>
+                }
+                else
+                {
+                    <span>VS</span>
+                }
+
+            </div>
+
+            <div class="text-muted mt-2">
+                @Model.MatchDate.ToString("dd.MM.yyyy HH:mm")
+            </div>
+
+        </div>
+
+        <div class="col-4">
+
+            @if (!string.IsNullOrWhiteSpace(Model.AwayTeamLogoUrl))
+            {
+                <img src="@Url.Content(Model.AwayTeamLogoUrl)"
+                     alt="@Model.AwayTeamName"
+                     class="team-crest-lg mb-3"
+                     onerror="this.style.display='none'" />
+            }
+
+            <h2 class="section-title">
+                @Model.AwayTeamName
+            </h2>
+
+            <span class="text-muted">Deplasman</span>
+
+        </div>
+
+    </div>
+
+    <div class="mt-4 text-muted">
+        Stadyum: @Model.Stadium
+    </div>
+
+</section>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-4">
+        <div class="stat-card text-center">
+
+            <div class="stat-label">Gol Kaydı</div>
+
+            <div class="stat-value">
+                @Model.Goals.Count
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-4">
+        <div class="stat-card text-center">
+
+            <div class="stat-label">Kart</div>
+
+            <div class="stat-value">
+                @Model.Cards.Count
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-4">
+        <div class="stat-card text-center">
+
+            <div class="stat-label">Oyuncu Değişikliği</div>
+
+            <div class="stat-value">
+                @Model.Substitutions.Count
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- GOLLER -->
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <h2 class="section-title mb-0">
+            Goller
+        </h2>
+
+    </div>
+
+    @if (!Model.Goals.Any())
+    {
+        <div class="empty-state">
+            Bu maça ait gol kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="panel-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <h5 class="mb-3">
+                        @Model.HomeTeamName
+                    </h5>
+
+                    @if (!homeGoals.Any())
+                    {
+                        <span class="text-muted">Gol kaydı yok.</span>
+                    }
+
+                    @foreach (var goal in homeGoals)
+                    {
+                        <div class="match-event">
+
+                            <span class="event-minute">
+                                @(goal.Minute)'
+                            </span>
+
+                            <span class="event-icon">⚽</span>
+
+                            <span>@goal.PlayerName</span>
+
+                        </div>
+                    }
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <h5 class="mb-3">
+                        @Model.AwayTeamName
+                    </h5>
+
+                    @if (!awayGoals.Any())
+                    {
+                        <span class="text-muted">Gol kaydı yok.</span>
+                    }
+
+                    @foreach (var goal in awayGoals)
+                    {
+                        <div class="match-event">
+
+                            <span class="event-minute">
+                                @(goal.Minute)'
+                            </span>
+
+                            <span class="event-icon">⚽</span>
+
+                            <span>@goal.PlayerName</span>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<!-- KARTLAR -->
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <h2 class="section-title mb-0">
+            Kartlar
+        </h2>
+
+    </div>
+
+    @if (!Model.Cards.Any())
+    {
+        <div class="empty-state">
+            Bu maça ait kart kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="seriea-table">
+
+                <thead>
+                    <tr>
+                        <th>Dakika</th>
+                        <th>Takım</th>
+                        <th>Oyuncu</th>
+                        <th>Kart Türü</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var card in Model.Cards.OrderBy(x => x.Minute))
+                    {
+                        <tr>
+
+                            <td>@(card.Minute)'</td>
+
+                            <td>@card.TeamName</td>
+
+                            <td>@card.PlayerName</td>
+
+                            <td>
+
+                                @if (card.CardType == 0)
+                                {
+                                    <span class="football-card yellow-card"></span>
+
+                                    <span class="text-warning">
+                                        Sarı Kart
+                                    </span>
+                                }
+                                else if (card.CardType == 1)
+                                {
+                                    <span class="football-card red-card"></span>
+
+                                    <span class="text-danger">
+                                        Kırmızı Kart
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>Bilinmiyor</span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
+
+<!-- OYUNCU DEĞİŞİKLİKLERİ -->
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <h2 class="section-title mb-0">
+            Oyuncu Değişiklikleri
+        </h2>
+
+    </div>
+
+    @if (!Model.Substitutions.Any())
+    {
+        <div class="empty-state">
+            Bu maça ait oyuncu değişikliği kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="seriea-table">
+
+                <thead>
+                    <tr>
+                        <th>Dakika</th>
+                        <th>Takım</th>
+                        <th>Giren Oyuncu</th>
+                        <th>Çıkan Oyuncu</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.Substitutions.OrderBy(x => x.Minute))
+                    {
+                        <tr>
+
+                            <td>@(item.Minute)'</td>
+
+                            <td>@item.TeamName</td>
+
+                            <td class="text-success">
+                                ↑ @item.PlayerIn
+                            </td>
+
+                            <td class="text-danger">
+                                ↓ @item.PlayerOut
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>

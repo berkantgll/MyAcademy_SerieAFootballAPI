@@ -1,50 +1,191 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SerieA.WebUI</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/SerieA.WebUI.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SerieA.WebUI</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
 
-    <footer class="border-top footer text-muted">
+    var isStandings = string.Equals(
+        currentController,
+        "Standings",
+        StringComparison.OrdinalIgnoreCase);
+
+    var isMatches = string.Equals(
+        currentController,
+        "Matches",
+        StringComparison.OrdinalIgnoreCase);
+
+    var isTeams = string.Equals(
+        currentController,
+        "Teams",
+        StringComparison.OrdinalIgnoreCase);
+}
+
+<!DOCTYPE html>
+
+<html lang="tr">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Serie A Football Center</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin="anonymous" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/seriea.css"
+          asp-append-version="true" />
+
+</head>
+
+<body>
+
+    <header class="site-header">
+
+        <nav class="navbar navbar-expand-lg navbar-dark">
+
+            <div class="container">
+
+                <a class="brand"
+                   asp-controller="Standings"
+                   asp-action="Index">
+
+                    <div class="brand-mark">
+                        A
+                    </div>
+
+                    <div>
+
+                        <div class="brand-name">
+                            SERIE A
+                        </div>
+
+                        <div class="brand-subtitle">
+                            FOOTBALL CENTER
+                        </div>
+
+                    </div>
+
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Menüyü aç">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+                <div class="collapse navbar-collapse"
+                     id="mainNavigation">
+
+                    <ul class="navbar-nav mx-auto">
+
+                        <li class="nav-item">
+
+                            <a class="nav-link @(isStandings ? "active" : "")"
+                               asp-controller="Standings"
+                               asp-action="Index"
+                               aria-current="@(isStandings ? "page" : null)">
+
+                                Puan Durumu
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="nav-link @(isMatches ? "active" : "")"
+                               asp-controller="Matches"
+                               asp-action="Index"
+                               aria-current="@(isMatches ? "page" : null)">
+
+                                Haftalık Fikstür
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="nav-link @(isTeams ? "active" : "")"
+                               asp-controller="Teams"
+                               asp-action="Index"
+                               aria-current="@(isTeams ? "page" : null)">
+
+                                Takımlar
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                    <a class="btn btn-primary"
+                       asp-controller="AdminMatches"
+                       asp-action="Index">
+
+                        Yönetim Paneli
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main class="container page-shell">
+
+        @RenderBody()
+
+    </main>
+
+    <footer class="site-footer">
+
         <div class="container">
-            &copy; 2026 - SerieA.WebUI - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+
+            <div class="d-flex flex-wrap
+                justify-content-between
+                align-items-center gap-2">
+
+                <span>
+                    &copy; @DateTime.Now.Year
+                    Serie A Football Center
+                </span>
+
+                <span>
+                    ASP.NET Core Web API & MVC
+                </span>
+
+            </div>
+
         </div>
+
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
+
 </html>

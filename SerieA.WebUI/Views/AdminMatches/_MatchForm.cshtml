@@ -1,0 +1,160 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.MatchFormViewModel
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<input asp-for="Id" type="hidden" />
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+
+        <label asp-for="HomeTeamId" class="form-label">
+            Ev Sahibi Takım
+        </label>
+
+        <select asp-for="HomeTeamId"
+                asp-items="ViewBag.Teams"
+                class="form-select">
+
+            <option value="0">Takım Seçiniz</option>
+
+        </select>
+
+        <span asp-validation-for="HomeTeamId"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="AwayTeamId" class="form-label">
+            Deplasman Takımı
+        </label>
+
+        <select asp-for="AwayTeamId"
+                asp-items="ViewBag.Teams"
+                class="form-select">
+
+            <option value="0">Takım Seçiniz</option>
+
+        </select>
+
+        <span asp-validation-for="AwayTeamId"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="Week" class="form-label">
+            Hafta
+        </label>
+
+        <select asp-for="Week" class="form-select">
+
+            @for (int i = 1; i <= 38; i++)
+            {
+                <option value="@i">@i. Hafta</option>
+            }
+
+        </select>
+
+        <span asp-validation-for="Week"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="MatchDate" class="form-label">
+            Maç Tarihi ve Saati
+        </label>
+
+        <input asp-for="MatchDate"
+               type="datetime-local"
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               class="form-control" />
+
+        <span asp-validation-for="MatchDate"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="HomeScore" class="form-label">
+            Ev Sahibi Skoru
+        </label>
+
+        <input asp-for="HomeScore"
+               type="number"
+               min="0"
+               class="form-control"
+               placeholder="Henüz oynanmadıysa boş bırakın" />
+
+        <span asp-validation-for="HomeScore"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="AwayScore" class="form-label">
+            Deplasman Skoru
+        </label>
+
+        <input asp-for="AwayScore"
+               type="number"
+               min="0"
+               class="form-control"
+               placeholder="Henüz oynanmadıysa boş bırakın" />
+
+        <span asp-validation-for="AwayScore"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="Status" class="form-label">
+            Maç Durumu
+        </label>
+
+        <select asp-for="Status" class="form-select">
+
+            <option value="0">Planlandı</option>
+            <option value="1">Devam Ediyor</option>
+            <option value="2">Tamamlandı</option>
+            <option value="3">Ertelendi</option>
+            <option value="4">İptal Edildi</option>
+
+        </select>
+
+        <span asp-validation-for="Status"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="Stadium" class="form-label">
+            Stadyum
+        </label>
+
+        <input asp-for="Stadium"
+               class="form-control"
+               placeholder="Örn: San Siro" />
+
+        <span asp-validation-for="Stadium"></span>
+
+    </div>
+
+</div>
+
+<div class="mt-4 p-3 rounded"
+     style="background: var(--bg-2); border: 1px solid var(--line);">
+
+    <strong class="text-warning">Bilgilendirme</strong>
+
+    <p class="text-muted small mb-0 mt-2">
+
+        Bir takım aynı hafta içerisinde birden fazla maçta
+        yer alamaz. Tamamlanan maçlarda her iki skor
+        alanının da doldurulması zorunludur.
+
+    </p>
+
+</div>

@@ -1,0 +1,180 @@
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    bool isTeamPage = currentController == "AdminTeams";
+
+    bool isMatchPage =
+        currentController == "AdminMatches" ||
+        currentController == "AdminMatchGoals" ||
+        currentController == "AdminMatchCards" ||
+        currentController == "AdminSubstitutions";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Serie A Admin</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin="anonymous" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/seriea.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+</head>
+
+<body class="admin-body">
+
+    <aside class="admin-sidebar">
+
+        <a asp-controller="AdminMatches"
+           asp-action="Index"
+           class="admin-brand">
+
+            <span class="brand-mark">A</span>
+
+            <div>
+                <strong>SERIE A</strong>
+                <small>ADMIN PANEL</small>
+            </div>
+
+        </a>
+
+        <div class="sidebar-label">YÖNETİM</div>
+
+        <nav class="admin-navigation">
+
+            <a asp-controller="AdminTeams"
+               asp-action="Index"
+               class="admin-nav-link @(isTeamPage ? "active" : "")">
+
+                <span>⚑</span>
+                Takım Yönetimi
+
+            </a>
+
+            <a asp-controller="AdminMatches"
+               asp-action="Index"
+               class="admin-nav-link @(isMatchPage ? "active" : "")">
+
+                <span>⚽</span>
+                Maç Yönetimi
+
+            </a>
+
+        </nav>
+
+        <div class="sidebar-label">KULLANICI PANELİ</div>
+
+        <nav class="admin-navigation">
+
+            <a asp-controller="Standings"
+               asp-action="Index"
+               class="admin-nav-link">
+
+                Puan Durumu
+
+            </a>
+
+            <a asp-controller="Matches"
+               asp-action="Index"
+               class="admin-nav-link">
+
+                Haftalık Fikstür
+
+            </a>
+
+            <a asp-controller="Teams"
+               asp-action="Index"
+               class="admin-nav-link">
+
+                Takımlar
+
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            Serie A Football API
+
+            <small>Yönetim Merkezi</small>
+
+        </div>
+
+    </aside>
+
+    <div class="admin-main">
+
+        <header class="admin-header">
+
+            <div>
+
+                <span class="text-muted small">
+                    Yönetim Paneli
+                </span>
+
+                <h2 class="section-title mb-0">
+                    @ViewData["Title"]
+                </h2>
+
+            </div>
+
+            <a asp-controller="Standings"
+               asp-action="Index"
+               class="btn btn-outline-light">
+
+                Siteye Dön
+
+            </a>
+
+        </header>
+
+        <main class="admin-content">
+
+            <partial name="_AdminAlerts" />
+
+            @RenderBody()
+
+        </main>
+
+        <footer class="admin-footer">
+
+            © @DateTime.Now.Year Serie A Football Center
+
+        </footer>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

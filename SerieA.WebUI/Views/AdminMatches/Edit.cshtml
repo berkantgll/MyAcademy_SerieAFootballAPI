@@ -1,0 +1,63 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.MatchFormViewModel
+
+@{
+    ViewData["Title"] = "Maç Düzenle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+        <h1>Maç Düzenle</h1>
+        <p>Karşılaşma bilgilerini ve maç sonucunu güncelleyin.</p>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-light">
+        &larr; Maç Listesi
+    </a>
+
+</div>
+
+<div class="panel admin-form-panel">
+
+    <div class="panel-header">
+
+        <h2 class="section-title mb-0">
+            Karşılaşma Bilgileri
+        </h2>
+
+    </div>
+
+    <div class="panel-body">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <partial name="_MatchForm" model="Model" />
+
+            <div class="form-actions">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-light">
+                    İptal
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

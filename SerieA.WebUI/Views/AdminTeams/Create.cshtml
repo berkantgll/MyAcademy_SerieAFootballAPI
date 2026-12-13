@@ -1,0 +1,73 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.TeamFormViewModel
+
+@{
+    ViewData["Title"] = "Yeni Takım Ekle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1>Yeni Takım Ekle</h1>
+
+        <p>
+            Serie A ligine yeni bir takım kaydı oluşturun.
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-light">
+
+        &larr; Takım Listesi
+
+    </a>
+
+</div>
+
+<div class="panel admin-form-panel">
+
+    <div class="panel-header">
+
+        <h2 class="section-title mb-0">
+            Takım Bilgileri
+        </h2>
+
+    </div>
+
+    <div class="panel-body">
+
+        <form asp-action="Create" method="post">
+
+            <partial name="_TeamForm" model="Model" />
+
+            <div class="form-actions">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-light">
+
+                    İptal
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Takımı Kaydet
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

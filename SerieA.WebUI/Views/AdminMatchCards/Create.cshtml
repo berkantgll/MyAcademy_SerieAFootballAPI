@@ -1,0 +1,72 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.MatchCardFormViewModel
+
+@{
+    ViewData["Title"] = "Kart Ekle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+        <h1>Yeni Kart Ekle</h1>
+        <p>@ViewBag.MatchTitle</p>
+    </div>
+
+    <a asp-controller="AdminMatches"
+       asp-action="Detail"
+       asp-route-id="@Model.MatchId"
+       class="btn btn-outline-light">
+
+        &larr; Maç Detayına Dön
+
+    </a>
+
+</div>
+
+<div class="panel admin-form-panel">
+
+    <div class="panel-header">
+
+        <h2 class="section-title mb-0">
+            Kart Bilgileri
+        </h2>
+
+    </div>
+
+    <div class="panel-body">
+
+        <form asp-action="Create" method="post">
+
+            <partial name="_CardForm" model="Model" />
+
+            <div class="form-actions">
+
+                <a asp-controller="AdminMatches"
+                   asp-action="Detail"
+                   asp-route-id="@Model.MatchId"
+                   class="btn btn-outline-light">
+
+                    İptal
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Kartı Kaydet
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

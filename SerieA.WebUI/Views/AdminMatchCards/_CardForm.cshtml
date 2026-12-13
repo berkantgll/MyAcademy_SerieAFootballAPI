@@ -1,0 +1,92 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.MatchCardFormViewModel
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<input asp-for="Id" type="hidden" />
+<input asp-for="MatchId" type="hidden" />
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+
+        <label asp-for="TeamId" class="form-label">
+            Takım
+        </label>
+
+        <select asp-for="TeamId"
+                asp-items="ViewBag.Teams"
+                class="form-select">
+
+            <option value="0">Takım Seçiniz</option>
+
+        </select>
+
+        <span asp-validation-for="TeamId"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="Minute" class="form-label">
+            Kart Dakikası
+        </label>
+
+        <input asp-for="Minute"
+               type="number"
+               min="1"
+               max="120"
+               class="form-control"
+               placeholder="Örn: 65" />
+
+        <span asp-validation-for="Minute"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="PlayerName" class="form-label">
+            Oyuncu Adı
+        </label>
+
+        <input asp-for="PlayerName"
+               class="form-control"
+               placeholder="Kart gören oyuncu" />
+
+        <span asp-validation-for="PlayerName"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="CardType" class="form-label">
+            Kart Türü
+        </label>
+
+        <select asp-for="CardType" class="form-select">
+
+            <option value="">Kart Türü Seçiniz</option>
+            <option value="0">Sarı Kart</option>
+            <option value="1">Kırmızı Kart</option>
+
+        </select>
+
+        <span asp-validation-for="CardType"></span>
+
+    </div>
+
+</div>
+
+<div class="d-flex flex-wrap gap-4 mt-4 p-3 rounded"
+     style="background: var(--bg-2); border: 1px solid var(--line);">
+
+    <div>
+        <span class="football-card yellow-card"></span>
+        <span class="text-warning">Sarı Kart</span>
+    </div>
+
+    <div>
+        <span class="football-card red-card"></span>
+        <span class="text-danger">Kırmızı Kart</span>
+    </div>
+
+</div>

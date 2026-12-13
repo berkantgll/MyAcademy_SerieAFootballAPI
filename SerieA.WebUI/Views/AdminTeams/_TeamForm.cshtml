@@ -1,0 +1,71 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.TeamFormViewModel
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<input asp-for="Id" type="hidden" />
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+
+        <label asp-for="Name" class="form-label">
+            Takım Adı
+        </label>
+
+        <input asp-for="Name"
+               class="form-control"
+               placeholder="Örn: Juventus" />
+
+        <span asp-validation-for="Name"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="City" class="form-label">
+            Şehir
+        </label>
+
+        <input asp-for="City"
+               class="form-control"
+               placeholder="Örn: Torino" />
+
+        <span asp-validation-for="City"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="Stadium" class="form-label">
+            Stadyum
+        </label>
+
+        <input asp-for="Stadium"
+               class="form-control"
+               placeholder="Örn: Allianz Stadium" />
+
+        <span asp-validation-for="Stadium"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="LogoUrl" class="form-label">
+            Logo Adresi
+        </label>
+
+        <input asp-for="LogoUrl"
+               class="form-control"
+               placeholder="/images/teams/juventus.png" />
+
+        <span asp-validation-for="LogoUrl"></span>
+
+        <div class="text-muted small mt-2">
+
+            Logo dosyasının yolu veya görsel URL adresi.
+
+        </div>
+
+    </div>
+
+</div>

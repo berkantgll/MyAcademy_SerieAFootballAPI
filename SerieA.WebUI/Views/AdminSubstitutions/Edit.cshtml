@@ -1,0 +1,74 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.SubstitutionFormViewModel
+
+@{
+    ViewData["Title"] = "Oyuncu Değişikliği Düzenle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+        <h1>Oyuncu Değişikliği Düzenle</h1>
+        <p>@ViewBag.MatchTitle</p>
+    </div>
+
+    <a asp-controller="AdminMatches"
+       asp-action="Detail"
+       asp-route-id="@Model.MatchId"
+       class="btn btn-outline-light">
+
+        &larr; Maç Detayına Dön
+
+    </a>
+
+</div>
+
+<div class="panel admin-form-panel">
+
+    <div class="panel-header">
+
+        <h2 class="section-title mb-0">
+            Oyuncu Değişikliği Bilgilerini Güncelle
+        </h2>
+
+    </div>
+
+    <div class="panel-body">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <partial name="_SubstitutionForm" model="Model" />
+
+            <div class="form-actions">
+
+                <a asp-controller="AdminMatches"
+                   asp-action="Detail"
+                   asp-route-id="@Model.MatchId"
+                   class="btn btn-outline-light">
+
+                    İptal
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Değişiklikleri Kaydet
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

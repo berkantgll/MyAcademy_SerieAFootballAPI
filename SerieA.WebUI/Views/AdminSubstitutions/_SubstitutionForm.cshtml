@@ -1,0 +1,94 @@
+﻿@model SerieA.WebUI.ViewModels.Admin.SubstitutionFormViewModel
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<input asp-for="Id" type="hidden" />
+<input asp-for="MatchId" type="hidden" />
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+
+        <label asp-for="TeamId" class="form-label">
+            Takım
+        </label>
+
+        <select asp-for="TeamId"
+                asp-items="ViewBag.Teams"
+                class="form-select">
+
+            <option value="0">Takım Seçiniz</option>
+
+        </select>
+
+        <span asp-validation-for="TeamId"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="Minute" class="form-label">
+            Değişiklik Dakikası
+        </label>
+
+        <input asp-for="Minute"
+               type="number"
+               min="1"
+               max="120"
+               class="form-control"
+               placeholder="Örn: 75" />
+
+        <span asp-validation-for="Minute"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="PlayerIn"
+               class="form-label text-success">
+
+            ↑ Oyuna Giren Oyuncu
+
+        </label>
+
+        <input asp-for="PlayerIn"
+               class="form-control"
+               placeholder="Giren oyuncunun adı" />
+
+        <span asp-validation-for="PlayerIn"></span>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <label asp-for="PlayerOut"
+               class="form-label text-danger">
+
+            ↓ Oyundan Çıkan Oyuncu
+
+        </label>
+
+        <input asp-for="PlayerOut"
+               class="form-control"
+               placeholder="Çıkan oyuncunun adı" />
+
+        <span asp-validation-for="PlayerOut"></span>
+
+    </div>
+
+</div>
+
+<div class="mt-4 p-3 rounded"
+     style="background: var(--bg-2); border: 1px solid var(--line);">
+
+    <strong class="text-warning">Bilgilendirme</strong>
+
+    <p class="text-muted small mb-0 mt-2">
+
+        Oyuna giren ve oyundan çıkan oyuncu aynı kişi olamaz.
+        Oyuncu değişikliği yalnızca karşılaşmada yer alan
+        takımlardan biri için oluşturulabilir.
+
+    </p>
+
+</div>

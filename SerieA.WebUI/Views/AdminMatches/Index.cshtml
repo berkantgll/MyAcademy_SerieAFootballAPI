@@ -1,0 +1,343 @@
+﻿@model List<SerieA.WebUI.ViewModels.ResultMatchViewModel>
+
+@{
+    ViewData["Title"] = "Maç Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+    <div>
+        <h1>Maç Yönetimi</h1>
+        <p>Karşılaşmaları, skorları ve maç olaylarını yönetin.</p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Yeni Maç Ekle
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Toplam Maç</div>
+            <div class="stat-value">@Model.Count</div>
+            <div class="stat-note">Kayıtlı karşılaşmalar</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Tamamlanan</div>
+            <div class="stat-value text-success">
+                @Model.Count(x => x.Status == 2)
+            </div>
+            <div class="stat-note">Sonuçlanan maçlar</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Planlanan</div>
+            <div class="stat-value">
+                @Model.Count(x => x.Status == 0)
+            </div>
+            <div class="stat-note">Oynanacak maçlar</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Devam Eden</div>
+            <div class="stat-value text-danger">
+                @Model.Count(x => x.Status == 1)
+            </div>
+            <div class="stat-note">Aktif karşılaşmalar</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div class="d-flex flex-wrap
+            justify-content-between align-items-center gap-3">
+
+            <h2 class="section-title mb-0">
+                Karşılaşmalar
+            </h2>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <input type="search"
+                       id="matchSearch"
+                       class="form-control"
+                       style="max-width: 240px;"
+                       placeholder="Takım ara..." />
+
+                <select id="weekFilter"
+                        class="form-select"
+                        style="max-width: 160px;">
+
+                    <option value="">Tüm Haftalar</option>
+
+                    @for (int i = 1; i <= 38; i++)
+                    {
+                        <option value="@i">@i. Hafta</option>
+                    }
+
+                </select>
+
+                <select id="statusFilter"
+                        class="form-select"
+                        style="max-width: 180px;">
+
+                    <option value="">Tüm Durumlar</option>
+                    <option value="0">Planlandı</option>
+                    <option value="1">Devam Ediyor</option>
+                    <option value="2">Tamamlandı</option>
+                    <option value="3">Ertelendi</option>
+                    <option value="4">İptal Edildi</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            Henüz maç kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="seriea-table">
+
+                <thead>
+                    <tr>
+                        <th>Hafta</th>
+                        <th>Ev Sahibi</th>
+                        <th class="text-center">Skor</th>
+                        <th>Deplasman</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var match in Model
+                        .OrderBy(x => x.Week)
+                        .ThenBy(x => x.MatchDate))
+                    {
+                        var statusText = match.Status switch
+                        {
+                            0 => "Planlandı",
+                            1 => "Devam Ediyor",
+                            2 => "Tamamlandı",
+                            3 => "Ertelendi",
+                            4 => "İptal Edildi",
+                            _ => "Bilinmiyor"
+                        };
+
+                        var statusClass = match.Status switch
+                        {
+                            1 => "status-live",
+                            2 => "status-completed",
+                            _ => ""
+                        };
+
+                        <tr class="admin-match-row"
+                            data-search="@match.HomeTeamName @match.AwayTeamName"
+                            data-week="@match.Week"
+                            data-status="@match.Status">
+
+                            <td>@match.Week</td>
+
+                            <td>
+                                <div class="team-name">
+
+                                    @if (!string.IsNullOrWhiteSpace(match.HomeTeamLogoUrl))
+                                    {
+                                        <img src="@Url.Content(match.HomeTeamLogoUrl)"
+                                             class="team-crest"
+                                             alt="@match.HomeTeamName"
+                                             onerror="this.style.display='none'" />
+                                    }
+
+                                    @match.HomeTeamName
+
+                                </div>
+                            </td>
+
+                            <td class="text-center points-cell">
+
+                                @if (match.HomeScore.HasValue &&
+                                     match.AwayScore.HasValue)
+                                {
+                                    <span>
+                                        @match.HomeScore - @match.AwayScore
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>VS</span>
+                                }
+
+                            </td>
+
+                            <td>
+                                <div class="team-name">
+
+                                    @if (!string.IsNullOrWhiteSpace(match.AwayTeamLogoUrl))
+                                    {
+                                        <img src="@Url.Content(match.AwayTeamLogoUrl)"
+                                             class="team-crest"
+                                             alt="@match.AwayTeamName"
+                                             onerror="this.style.display='none'" />
+                                    }
+
+                                    @match.AwayTeamName
+
+                                </div>
+                            </td>
+
+                            <td>
+                                @match.MatchDate.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                <span class="status-badge @statusClass">
+                                    @statusText
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <div class="action-buttons">
+
+                                    <a asp-action="Detail"
+                                       asp-route-id="@match.Id"
+                                       class="btn btn-sm btn-admin-detail">
+                                        Detay
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@match.Id"
+                                       class="btn btn-sm btn-admin-edit">
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@match.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Bu maç ve tüm maç olayları silinecek. Emin misiniz?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-admin-delete">
+                                            Sil
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div id="noMatches"
+             class="empty-state"
+             style="display: none;">
+
+            Filtrelerinize uygun maç bulunamadı.
+
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        const matchSearch =
+            document.getElementById("matchSearch");
+
+        const weekFilter =
+            document.getElementById("weekFilter");
+
+        const statusFilter =
+            document.getElementById("statusFilter");
+
+        function filterMatches() {
+
+            const search = matchSearch.value
+                .trim()
+                .toLocaleLowerCase("tr-TR");
+
+            const week = weekFilter.value;
+            const status = statusFilter.value;
+
+            const rows =
+                document.querySelectorAll(".admin-match-row");
+
+            let visibleCount = 0;
+
+            rows.forEach(function(row) {
+
+                const text = row.dataset.search
+                    .toLocaleLowerCase("tr-TR");
+
+                const matchesSearch =
+                    text.includes(search);
+
+                const matchesWeek =
+                    week === "" || row.dataset.week === week;
+
+                const matchesStatus =
+                    status === "" || row.dataset.status === status;
+
+                const isVisible =
+                    matchesSearch && matchesWeek && matchesStatus;
+
+                row.style.display = isVisible ? "" : "none";
+
+                if (isVisible) {
+                    visibleCount++;
+                }
+
+            });
+
+            const noMatches =
+                document.getElementById("noMatches");
+
+            if (noMatches) {
+                noMatches.style.display =
+                    visibleCount === 0 ? "block" : "none";
+            }
+        }
+
+        matchSearch.addEventListener("input", filterMatches);
+        weekFilter.addEventListener("change", filterMatches);
+        statusFilter.addEventListener("change", filterMatches);
+
+    </script>
+
+}

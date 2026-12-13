@@ -1,0 +1,174 @@
+﻿@model List<SerieA.WebUI.ViewModels.ResultTeamViewModel>
+
+@{
+    ViewData["Title"] = "Takımlar";
+}
+
+<section class="page-hero">
+
+    <span class="status-badge mb-3">
+        SERIE A CLUBS
+    </span>
+
+    <h1 class="page-title">Serie A Takımları</h1>
+
+    <p class="page-subtitle">
+        İtalya futbol liginin takımları, şehirleri ve stadyumları.
+    </p>
+
+</section>
+
+<div class="panel">
+
+    <div class="panel-body d-flex flex-wrap
+        justify-content-between align-items-center gap-3">
+
+        <div>
+
+            <h2 class="section-title mb-1">
+                Lig Takımları
+            </h2>
+
+            <span class="text-muted">
+                @Model.Count kayıtlı takım
+            </span>
+
+        </div>
+
+        <div style="width: 300px; max-width: 100%;">
+
+            <input type="search"
+                   id="teamSearch"
+                   class="form-control"
+                   placeholder="Takım veya şehir ara..." />
+
+        </div>
+
+    </div>
+
+</div>
+
+@if (!Model.Any())
+{
+    <div class="panel">
+
+        <div class="empty-state">
+            Henüz takım kaydı bulunmuyor.
+        </div>
+
+    </div>
+}
+else
+{
+    <div class="row g-4" id="teamList">
+
+        @foreach (var team in Model.OrderBy(x => x.Name))
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3 team-item"
+                 data-search="@team.Name @team.City @team.Stadium">
+
+                <div class="match-card text-center">
+
+                    <div class="team-logo-container">
+
+                        @if (!string.IsNullOrWhiteSpace(team.LogoUrl))
+                        {
+                            <img src="@Url.Content(team.LogoUrl)"
+                                 class="team-crest-lg"
+                                 alt="@team.Name"
+                                 onerror="this.style.display='none'" />
+                        }
+
+                    </div>
+
+                    <h3 class="section-title mt-3">
+                        @team.Name
+                    </h3>
+
+                    <span class="status-badge">
+                        SERIE A
+                    </span>
+
+                    <div class="team-information mt-4">
+
+                        <div class="mb-3">
+
+                            <div class="text-muted small">
+                                Şehir
+                            </div>
+
+                            <strong>@team.City</strong>
+
+                        </div>
+
+                        <div>
+
+                            <div class="text-muted small">
+                                Stadyum
+                            </div>
+
+                            <strong>@team.Stadium</strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <div id="noSearchResults"
+         class="panel empty-state mt-4"
+         style="display: none;">
+
+        Aramanıza uygun takım bulunamadı.
+
+    </div>
+}
+
+@section Scripts {
+
+    <script>
+
+        const searchInput = document.getElementById("teamSearch");
+
+        searchInput.addEventListener("input", function() {
+
+            const searchValue = this.value
+                .trim()
+                .toLocaleLowerCase("tr-TR");
+
+            const teams = document.querySelectorAll(".team-item");
+
+            let visibleCount = 0;
+
+            teams.forEach(function(team) {
+
+                const teamText = team.dataset.search
+                    .toLocaleLowerCase("tr-TR");
+
+                const isVisible = teamText.includes(searchValue);
+
+                team.style.display = isVisible ? "" : "none";
+
+                if (isVisible) {
+                    visibleCount++;
+                }
+
+            });
+
+            const noResults = document.getElementById("noSearchResults");
+
+            if (noResults) {
+                noResults.style.display =
+                    visibleCount === 0 ? "block" : "none";
+            }
+
+        });
+
+    </script>
+
+}

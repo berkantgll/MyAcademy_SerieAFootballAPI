@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SerieA.WebUI.ViewModels;
+using System.Net.Http.Json;
 
 namespace SerieA.WebUI.Controllers
 {
@@ -17,9 +19,16 @@ namespace SerieA.WebUI.Controllers
 
             var response = await client.GetAsync("api/Teams");
 
-            var jsonData = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode,
+                    "Takım bilgileri alınamadı.");
+            }
 
-            return Content(jsonData, "application/json");
+            var teams = await response.Content
+                .ReadFromJsonAsync<List<ResultTeamViewModel>>();
+
+            return View(teams ?? new List<ResultTeamViewModel>());
         }
     }
 }

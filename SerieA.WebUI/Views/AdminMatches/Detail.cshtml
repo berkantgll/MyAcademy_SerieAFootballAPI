@@ -1,0 +1,546 @@
+﻿@model SerieA.WebUI.ViewModels.ResultMatchDetailViewModel
+
+@{
+    ViewData["Title"] = "Maç Detay Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var statusText = Model.Status switch
+    {
+        0 => "Planlandı",
+        1 => "Devam Ediyor",
+        2 => "Tamamlandı",
+        3 => "Ertelendi",
+        4 => "İptal Edildi",
+        _ => "Bilinmiyor"
+    };
+
+    var statusClass = Model.Status switch
+    {
+        1 => "status-live",
+        2 => "status-completed",
+        _ => ""
+    };
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1>Maç Detay Yönetimi</h1>
+
+        <p>
+            @Model.HomeTeamName - @Model.AwayTeamName
+        </p>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <a asp-action="Index"
+           class="btn btn-outline-light">
+
+            &larr; Maç Listesi
+
+        </a>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+
+            Maçı Düzenle
+
+        </a>
+
+    </div>
+
+</div>
+
+<section class="page-hero text-center">
+
+    <div class="d-flex justify-content-center gap-2 mb-4">
+
+        <span class="status-badge">
+            @(Model.Week). Hafta
+        </span>
+
+        <span class="status-badge @statusClass">
+            @statusText
+        </span>
+
+    </div>
+
+    <div class="row align-items-center">
+
+        <div class="col-4">
+
+            @if (!string.IsNullOrWhiteSpace(Model.HomeTeamLogoUrl))
+            {
+                <img src="@Url.Content(Model.HomeTeamLogoUrl)"
+                     alt="@Model.HomeTeamName"
+                     class="team-crest-lg mb-3"
+                     onerror="this.style.display='none'" />
+            }
+
+            <h2 class="section-title">
+                @Model.HomeTeamName
+            </h2>
+
+            <span class="text-muted">Ev Sahibi</span>
+
+        </div>
+
+        <div class="col-4">
+
+            <div class="match-score">
+
+                @if (Model.HomeScore.HasValue &&
+                     Model.AwayScore.HasValue)
+                {
+                    <span>
+                        @Model.HomeScore - @Model.AwayScore
+                    </span>
+                }
+                else
+                {
+                    <span>VS</span>
+                }
+
+            </div>
+
+            <div class="text-muted mt-2">
+
+                @Model.MatchDate.ToString("dd.MM.yyyy HH:mm")
+
+            </div>
+
+        </div>
+
+        <div class="col-4">
+
+            @if (!string.IsNullOrWhiteSpace(Model.AwayTeamLogoUrl))
+            {
+                <img src="@Url.Content(Model.AwayTeamLogoUrl)"
+                     alt="@Model.AwayTeamName"
+                     class="team-crest-lg mb-3"
+                     onerror="this.style.display='none'" />
+            }
+
+            <h2 class="section-title">
+                @Model.AwayTeamName
+            </h2>
+
+            <span class="text-muted">Deplasman</span>
+
+        </div>
+
+    </div>
+
+    <div class="text-muted mt-4">
+        Stadyum: @Model.Stadium
+    </div>
+
+</section>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+
+        <div class="stat-card">
+
+            <div class="stat-label">Gol Kayıtları</div>
+
+            <div class="stat-value">
+                @Model.Goals.Count
+            </div>
+
+            <div class="stat-note">
+                Kayıtlı goller
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="stat-card">
+
+            <div class="stat-label">Kartlar</div>
+
+            <div class="stat-value">
+                @Model.Cards.Count
+            </div>
+
+            <div class="stat-note">
+                Sarı ve kırmızı kartlar
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="stat-card">
+
+            <div class="stat-label">Oyuncu Değişiklikleri</div>
+
+            <div class="stat-value">
+                @Model.Substitutions.Count
+            </div>
+
+            <div class="stat-note">
+                Kayıtlı değişiklikler
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- GOL YÖNETİMİ -->
+
+<div class="panel">
+
+    <div class="panel-header d-flex flex-wrap
+        justify-content-between align-items-center gap-3">
+
+        <h2 class="section-title mb-0">
+            Gol Yönetimi
+        </h2>
+
+        <a asp-controller="AdminMatchGoals"
+           asp-action="Create"
+           asp-route-matchId="@Model.Id"
+           class="btn btn-primary">
+
+            + Gol Ekle
+
+        </a>
+
+    </div>
+
+    @if (!Model.Goals.Any())
+    {
+        <div class="empty-state">
+            Henüz gol kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="seriea-table">
+
+                <thead>
+                    <tr>
+                        <th>Dakika</th>
+                        <th>Takım</th>
+                        <th>Golü Atan Oyuncu</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var goal in Model.Goals.OrderBy(x => x.Minute))
+                    {
+                        <tr>
+
+                            <td class="points-cell">
+                                @(goal.Minute)'
+                            </td>
+
+                            <td>@goal.TeamName</td>
+
+                            <td>⚽ @goal.PlayerName</td>
+
+                            <td>
+
+                                <div class="action-buttons">
+
+                                    <a asp-controller="AdminMatchGoals"
+                                       asp-action="Edit"
+                                       asp-route-id="@goal.Id"
+                                       class="btn btn-sm btn-admin-edit">
+
+                                        Düzenle
+
+                                    </a>
+
+                                    <form asp-controller="AdminMatchGoals"
+                                          asp-action="Delete"
+                                          asp-route-id="@goal.Id"
+                                          asp-route-matchId="@Model.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Gol kaydı silinsin mi?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-admin-delete">
+
+                                            Sil
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
+
+<!-- KART YÖNETİMİ -->
+
+<div class="panel">
+
+    <div class="panel-header d-flex flex-wrap
+        justify-content-between align-items-center gap-3">
+
+        <h2 class="section-title mb-0">
+            Kart Yönetimi
+        </h2>
+
+        <a asp-controller="AdminMatchCards"
+           asp-action="Create"
+           asp-route-matchId="@Model.Id"
+           class="btn btn-primary">
+
+            + Kart Ekle
+
+        </a>
+
+    </div>
+
+    @if (!Model.Cards.Any())
+    {
+        <div class="empty-state">
+            Henüz kart kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="seriea-table">
+
+                <thead>
+                    <tr>
+                        <th>Dakika</th>
+                        <th>Takım</th>
+                        <th>Oyuncu</th>
+                        <th>Kart Türü</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var card in Model.Cards.OrderBy(x => x.Minute))
+                    {
+                        <tr>
+
+                            <td class="points-cell">
+                                @(card.Minute)'
+                            </td>
+
+                            <td>@card.TeamName</td>
+
+                            <td>@card.PlayerName</td>
+
+                            <td>
+
+                                @if (card.CardType == 0)
+                                {
+                                    <span class="football-card yellow-card"></span>
+                                    <span class="text-warning">Sarı Kart</span>
+                                }
+                                else if (card.CardType == 1)
+                                {
+                                    <span class="football-card red-card"></span>
+                                    <span class="text-danger">Kırmızı Kart</span>
+                                }
+                                else
+                                {
+                                    <span>Bilinmiyor</span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                <div class="action-buttons">
+
+                                    <a asp-controller="AdminMatchCards"
+                                       asp-action="Edit"
+                                       asp-route-id="@card.Id"
+                                       class="btn btn-sm btn-admin-edit">
+
+                                        Düzenle
+
+                                    </a>
+
+                                    <form asp-controller="AdminMatchCards"
+                                          asp-action="Delete"
+                                          asp-route-id="@card.Id"
+                                          asp-route-matchId="@Model.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Kart kaydı silinsin mi?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-admin-delete">
+
+                                            Sil
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
+
+<!-- OYUNCU DEĞİŞİKLİĞİ YÖNETİMİ -->
+
+<div class="panel">
+
+    <div class="panel-header d-flex flex-wrap
+        justify-content-between align-items-center gap-3">
+
+        <h2 class="section-title mb-0">
+            Oyuncu Değişikliği Yönetimi
+        </h2>
+
+        <a asp-controller="AdminSubstitutions"
+           asp-action="Create"
+           asp-route-matchId="@Model.Id"
+           class="btn btn-primary">
+
+            + Değişiklik Ekle
+
+        </a>
+
+    </div>
+
+    @if (!Model.Substitutions.Any())
+    {
+        <div class="empty-state">
+            Henüz oyuncu değişikliği kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="seriea-table">
+
+                <thead>
+                    <tr>
+                        <th>Dakika</th>
+                        <th>Takım</th>
+                        <th>Giren Oyuncu</th>
+                        <th>Çıkan Oyuncu</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.Substitutions.OrderBy(x => x.Minute))
+                    {
+                        <tr>
+
+                            <td class="points-cell">
+                                @(item.Minute)'
+                            </td>
+
+                            <td>@item.TeamName</td>
+
+                            <td class="text-success">
+                                ↑ @item.PlayerIn
+                            </td>
+
+                            <td class="text-danger">
+                                ↓ @item.PlayerOut
+                            </td>
+
+                            <td>
+
+                                <div class="action-buttons">
+
+                                    <a asp-controller="AdminSubstitutions"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-admin-edit">
+
+                                        Düzenle
+
+                                    </a>
+
+                                    <form asp-controller="AdminSubstitutions"
+                                          asp-action="Delete"
+                                          asp-route-id="@item.Id"
+                                          asp-route-matchId="@Model.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Oyuncu değişikliği silinsin mi?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-admin-delete">
+
+                                            Sil
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
+
+<div class="d-flex justify-content-end">
+
+    <a asp-controller="Matches"
+       asp-action="Detail"
+       asp-route-id="@Model.Id"
+       class="btn btn-outline-light">
+
+        Kullanıcı Panelinde Görüntüle
+
+    </a>
+
+</div>

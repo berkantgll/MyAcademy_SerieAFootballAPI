@@ -1,0 +1,269 @@
+﻿@model List<SerieA.WebUI.ViewModels.ResultStandingViewModel>
+
+@{
+    ViewData["Title"] = "Puan Durumu";
+
+    var leader = Model.OrderBy(x => x.Rank).FirstOrDefault();
+    var totalMatches = Model.Sum(x => x.Played) / 2;
+    var totalGoals = Model.Sum(x => x.GoalsFor);
+    var topScoringTeam = Model
+        .OrderByDescending(x => x.GoalsFor)
+        .FirstOrDefault();
+}
+
+<section class="page-hero">
+
+    <span class="status-badge mb-3">
+        ITALIAN FOOTBALL LEAGUE
+    </span>
+
+    <h1 class="page-title">Serie A Puan Durumu</h1>
+
+    <p class="page-subtitle">
+        Lig sıralaması, takım performansları ve sezon istatistikleri.
+    </p>
+
+</section>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+
+            <div class="stat-label">Lider Takım</div>
+
+            <div class="stat-value">
+                @(totalMatches > 0 ? leader?.TeamName : "-")
+            </div>
+
+            <div class="stat-note">
+                @(leader?.Points ?? 0) Puan
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+
+            <div class="stat-label">Oynanan Maç</div>
+
+            <div class="stat-value">@totalMatches</div>
+
+            <div class="stat-note">Tamamlanan karşılaşmalar</div>
+
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+
+            <div class="stat-label">Toplam Gol</div>
+
+            <div class="stat-value">@totalGoals</div>
+
+            <div class="stat-note">Lig genelinde atılan goller</div>
+
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+
+            <div class="stat-label">En Golcü Takım</div>
+
+            <div class="stat-value">
+                @(totalGoals > 0 ? topScoringTeam?.TeamName : "-")
+            </div>
+
+            <div class="stat-note">
+                @(topScoringTeam?.GoalsFor ?? 0) Gol
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <div class="panel-header d-flex flex-wrap
+        justify-content-between align-items-center gap-3">
+
+        <div>
+            <h2 class="section-title mb-1">Lig Sıralaması</h2>
+
+            <span class="text-muted">
+                @Model.Count takım
+            </span>
+        </div>
+
+        <a asp-controller="Matches"
+           asp-action="Index"
+           class="btn btn-outline-light">
+
+            Haftalık Fikstür
+
+        </a>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            Henüz lig sıralaması oluşturulmadı.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="seriea-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Takım</th>
+                        <th class="text-center">O</th>
+                        <th class="text-center">G</th>
+                        <th class="text-center">B</th>
+                        <th class="text-center">M</th>
+                        <th class="text-center">AG</th>
+                        <th class="text-center">YG</th>
+                        <th class="text-center">AV</th>
+                        <th class="text-center">P</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var team in Model.OrderBy(x => x.Rank))
+                    {
+                        <tr>
+
+                            <td class="rank-cell">
+                                @team.Rank
+                            </td>
+
+                            <td>
+                                <div class="team-name">
+
+                                    @if (!string.IsNullOrWhiteSpace(team.TeamLogoUrl))
+                                    {
+                                        <img src="@Url.Content(team.TeamLogoUrl)"
+                                             alt="@team.TeamName"
+                                             class="team-crest"
+                                             onerror="this.style.display='none'" />
+                                    }
+
+                                    <span>@team.TeamName</span>
+
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                @team.Played
+                            </td>
+
+                            <td class="text-center text-success">
+                                @team.Wins
+                            </td>
+
+                            <td class="text-center">
+                                @team.Draws
+                            </td>
+
+                            <td class="text-center text-danger">
+                                @team.Losses
+                            </td>
+
+                            <td class="text-center">
+                                @team.GoalsFor
+                            </td>
+
+                            <td class="text-center">
+                                @team.GoalsAgainst
+                            </td>
+
+                            <td class="text-center">
+                                @(team.GoalDifference > 0
+                                    ? "+" + team.GoalDifference
+                                    : team.GoalDifference.ToString())
+                            </td>
+
+                            <td class="text-center points-cell">
+                                @team.Points
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+    <div class="panel-body text-muted small">
+
+        O: Oynanan |
+        G: Galibiyet |
+        B: Beraberlik |
+        M: Mağlubiyet |
+        AG: Atılan Gol |
+        YG: Yenilen Gol |
+        AV: Averaj |
+        P: Puan
+
+    </div>
+
+</div>
+
+@if (Model.Any())
+{
+    <div class="panel">
+
+        <div class="panel-header">
+            <h2 class="section-title mb-0">
+                Puan Dağılımı — İlk 10 Takım
+            </h2>
+        </div>
+
+        <div class="panel-body">
+
+            @foreach (var team in Model.OrderBy(x => x.Rank).Take(10))
+            {
+                var maxPoints = Math.Max(Model.Max(x => x.Points), 1);
+                var percentage = team.Points * 100 / maxPoints;
+
+                <div class="mb-3">
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <span>@team.TeamName</span>
+
+                        <strong>@team.Points P</strong>
+
+                    </div>
+
+                    <div class="progress"
+                         style="height: 10px; background: #142647;">
+
+                        <div class="progress-bar"
+                             role="progressbar"
+                             aria-valuenow="@team.Points"
+                             aria-valuemin="0"
+                             aria-valuemax="@maxPoints"
+                             style="width: @(percentage)%; background: #2E7BFF;">
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+}
